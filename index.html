@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Своя Игра – «Жалған дүние»</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Georgia', serif;
+    }
+
+    body, html {
+      height: 100%;
+      overflow-x: hidden;
+      color: #f0f0e0;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    }
+
+    .parallax {
+      perspective: 1px;
+      height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .parallax__layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    .layer-0 {
+      transform: translateZ(-1px) scale(2);
+      background: url('https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      opacity: 0.25;
+    }
+
+    .layer-1 {
+      transform: translateZ(-0.5px) scale(1.5);
+      background: url('https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      opacity: 0.15;
+    }
+
+    .layer-2 {
+      transform: translateZ(0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 3.2rem;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+      letter-spacing: 2px;
+      color: #f8f8f2;
+    }
+
+    .categories {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .category {
+      background: rgba(30, 30, 50, 0.85);
+      border: 2px solid #d4af37;
+      border-radius: 12px;
+      padding: 1.2rem;
+      width: 180px;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .category:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+    }
+
+    .category h2 {
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: #d4af37;
+    }
+
+    .points {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .point {
+      background: rgba(50, 50, 80, 0.9);
+      color: #f0f0e0;
+      padding: 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .point:hover {
+      background: #d4af37;
+      color: #1a1a2e;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #1a1a2e;
+      padding: 2rem;
+      border: 2px solid #d4af37;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.7);
+    }
+
+    .modal h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1.2rem;
+      color: #d4af37;
+    }
+
+    .modal p {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    textarea {
+      width: 90%;
+      height: 100px;
+      padding: 10px;
+      margin: 10px 0 15px;
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      background: rgba(20, 20, 35, 0.9);
+      color: #f0f0e0;
+      font-size: 1.1rem;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 0.5rem 1.2rem;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .submit-btn {
+      background: #4a7c59;
+      color: white;
+    }
+
+    .submit-btn:hover {
+      background: #5d9c6a;
+    }
+
+    .answer-btn {
+      background: #d4af37;
+      color: #1a1a2e;
+    }
+
+    .answer-btn:hover {
+      background: #f8f8f2;
+    }
+
+    .answer-display {
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+      display: none;
+    }
+
+    .score-display {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #d4af37;
+      display: none;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-style: italic;
+      color: #aaa;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+      .categories {
+        gap: 1rem;
+      }
+      .category {
+        width: 140px;
+        padding: 0.8rem;
+      }
+      .category h2 {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="parallax">
+    <div class="parallax__layer layer-0"></div>
+    <div class="parallax__layer layer-1"></div>
+    <div class="parallax__layer layer-2">
+      <h1>С.Елубай. «Жалған дүние» романы бойынша «Своя игра» ойыны</h1>
+      <div class="categories">
+        <div class="category">
+          <h2>Едіге мен Маусымжан</h2>
+          <div class="points">
+            <div class="point" onclick="showQuestion('Едіге мен Маусымжан', 100, 'Едіге кітап шығуы туралы несімен мазасызданып кетеді?', 'Кітабы жоспардан түсіп қалғанымен және 2000 сомдық қарызымен.')">100</div>
+            <div class="point" onclick="showQuestion('Едіге мен Маусымжан', 200, 'Маусымжанның Едіге туралы көзқарасы қалай өзгереді?', 'Едігенің «озған» философиясын алғаш қызық деп ойласа, кейін оны ескішіл, қыңыр, өмір сүре білмейтін адам деп бағалайды.')">200</div>
+            <div class="point" onclick="showQuestion('Едіге мен Маусымжан', 300, 'Едіге қарызын қалай өтеуге тырысады?', 'Кітабының шығуына үміт байлаған, бірақ ол да жоспардан түсіп қалады.')">300</div>
+            <div class="point" onclick="showQuestion('Едіге мен Маусымжан', 400, 'Едіге мен Маусымжанның қайшылығының негізгі себебі не?', 'Бала тәрбиесі (Бағдагүлді қай мектепке беру керек) және өмір сүру философиясы.')">400</div>
+            <div class="point" onclick="showQuestion('Едіге мен Маусымжан', 500, 'Едіге «қыңыр адам» ретінде қалай сипатталады?', '«Қырық адамның бір жақ, қыңыр адамның бір жақ» деген мақалмен, қоғамға қарсы тұрған, өзінше дұрыс деп санаған жеке тұлға ретінде.')">500</div>
+          </div>
+        </div>
+
+        <div class="category">
+          <h2>Идеология мен Қоғам</h2>
+          <div class="points">
+            <div class="point" onclick="showQuestion('Идеология мен Қоғам', 100, 'Едіге Кеңес өкіметін қалай бағалайды?', '30-жылдарда қазақ халқына зорлық жасаған, халыққа қиянат жасаған деп айыптайды.')">100</div>
+            <div class="point" onclick="showQuestion('Идеология мен Қоғам', 200, 'Маусымжан Компартияны қорғау үшін қандай аргумент келтіреді?', 'Компартия қазақты қазақ қылды, 10–20 жылда түгел сауатты елге айналдырды.')">200</div>
+            <div class="point" onclick="showQuestion('Идеология мен Қоғам', 300, 'Романда «тоғышарлық» ұғымы қалай түсіндіріледі?', 'Едіге байлық пен дүниеқоңыздықты «тоғышарлық» деп атап, оған мұрын шүйіреді.')">300</div>
+            <div class="point" onclick="showQuestion('Идеология мен Қоғам', 400, 'Едіге кітабында қандай идеологиялық тұжырымдар бар?', 'Кеңес өкіметі мен Компартияның қазаққа қиянат жасағанын дәлелдеуге тырысады.')">400</div>
+            <div class="point" onclick="showQuestion('Идеология мен Қоғам', 500, '«Өмір кімнің дұрыс, кімнің бұрыс екенін дәлелдейді» — бұл пікір кімнің?', 'Маусымжанның. Ол Едігенің өмір сүру философиясының дұрыс емес екеніне көзі жеткен кезде айтады.')">500</div>
+          </div>
+        </div>
+
+        <div class="category">
+          <h2>Отбасы мен Бала Тәрбиесі</h2>
+          <div class="points">
+            <div class="point" onclick="showQuestion('Отбасы мен Бала Тәрбиесі', 100, 'Бағдагүлді қай мектепке беру туралы айтыс болды?', 'Едіге қызын қазақ мектебіне бергісі келеді, Маусымжан қарсы шығады.')">100</div>
+            <div class="point" onclick="showQuestion('Отбасы мен Бала Тәрбиесі', 200, 'Маусымжан неге қазақ мектебіне қарсы шығады?', 'Орыс мектебінің пайдасы көбірек деп санайды, қызын «қор қыла алмаймын» деп айтады.')">200</div>
+            <div class="point" onclick="showQuestion('Отбасы мен Бала Тәрбиесі', 300, 'Едіге баласын қазақ мектебіне беру арқылы не нәрсені дәлелдеуге тырысады?', '«Болмаса, ондай қазақ біз боламыз!» — патриоттық тұрғыдан өзінің тұрақтылығын көрсеткісі келеді.')">300</div>
+            <div class="point" onclick="showQuestion('Отбасы мен Бала Тәрбиесі', 400, 'Отбасылық қайшылықтардың әсері қандай?', 'Ерлі-зайыптының қарым-қатынасы бұзылады, үйде тыныштық қалмайды.')">400</div>
+            <div class="point" onclick="showQuestion('Отбасы мен Бала Тәрбиесі', 500, 'Балаларының тілі мен мәдениеті туралы қандай пікір білдіріледі?', 'Едіге мәдениет пен тілдің сақталуын маңызды деп санаса, Маусымжан практикалық пайдаға назар аударады.')">500</div>
+          </div>
+        </div>
+
+        <div class="category">
+          <h2>Тағдыр мен Әділет</h2>
+          <div class="points">
+            <div class="point" onclick="showQuestion('Тағдыр мен Әділет', 100, 'Едігенің кітабы неге жоспардан түсіп қалады?', 'ЦК-ның соңғы шешімі бойынша кітап баспаға жіберілмейді.')">100</div>
+            <div class="point" onclick="showQuestion('Тағдыр мен Әділет', 200, 'Едігедің қарызы қанша?', '2000 сом.')">200</div>
+            <div class="point" onclick="showQuestion('Тағдыр мен Әділет', 300, 'Түгелхан Едігеге қандай жаңалық айтады?', 'Кітаптың басылмайтыны туралы соңғы хабар.')">300</div>
+            <div class="point" onclick="showQuestion('Тағдыр мен Әділет', 400, 'Едіге өмірде қандай тұлға ретінде көрсетіледі?', 'Дәрменсіз, сорлы, өмір сүре білмейтін, бірақ өзіне сенімді адам.')">400</div>
+            <div class="point" onclick="showQuestion('Тағдыр мен Әділет', 500, '«Қырық адамның бір жақ, қыңыр адамның бір жақ» — бұл мақал қай кейіпкерге қатысты?', 'Едігеге қатысты. Маусымжан оны сол сөзбен сипаттайды.')">500</div>
+          </div>
+        </div>
+      </div>
+      <footer>С. Елубай. «Жалған дүние» романы бойынша әдеби-тарихи ойын</footer>
+    </div>
+  </div>
+
+  <div class="modal" id="questionModal">
+    <div class="modal-content">
+      <h3 id="modalCategory"></h3>
+      <p id="modalQuestion"></p>
+      <textarea id="userAnswer" placeholder="Өз жауабыңызды жазыңыз..."></textarea>
+      <div class="btn-group">
+        <button class="btn submit-btn" onclick="submitAnswer()">Жауап беру</button>
+        <button class="btn answer-btn" onclick="showAnswer()">Дұрыс жауапты көру</button>
+      </div>
+      <div class="answer-display" id="answerDisplay"></div>
+      <div class="score-display" id="scoreDisplay"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentAnswer = '';
+    let currentPoints = 0;
+
+    function showQuestion(category, points, question, answer) {
+      document.getElementById('modalCategory').innerText = category + ' – ' + points + ' ұпай';
+      document.getElementById('modalQuestion').innerText = question;
+      currentAnswer = answer;
+      currentPoints = points;
+      document.getElementById('userAnswer').value = '';
+      document.getElementById('answerDisplay').style.display = 'none';
+      document.getElementById('answerDisplay').innerText = '';
+      document.getElementById('scoreDisplay').style.display = 'none';
+      document.getElementById('scoreDisplay').innerText = '';
+      document.getElementById('questionModal').style.display = 'flex';
+    }
+
+    function submitAnswer() {
+      const userAns = document.getElementById('userAnswer').value.trim();
+      if (userAns === '') {
+        alert('Алдымен жауап жазыңыз!');
+        return;
+      }
+
+      // Қарапайым салыстыру (регистрді елемейді, бірақ дәл сәйкес келу қажет)
+      const isCorrect = userAns.toLowerCase().includes(currentAnswer.toLowerCase()) ||
+                        currentAnswer.toLowerCase().includes(userAns.toLowerCase());
+
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      if (isCorrect) {
+        scoreDisplay.innerText = `✅ Дұрыс! Сіз ${currentPoints} ұпай жинадыңыз.`;
+      } else {
+        scoreDisplay.innerText = `❌ Қате. Дұрыс жауап: ${currentAnswer}`;
+      }
+      scoreDisplay.style.display = 'block';
+    }
+
+    function showAnswer() {
+      document.getElementById('answerDisplay').innerText = 'Дұрыс жауап: ' + currentAnswer;
+      document.getElementById('answerDisplay').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('questionModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('questionModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>
+
